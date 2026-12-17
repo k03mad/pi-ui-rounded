@@ -1,0 +1,57 @@
+{
+  "name": "@k03mad/pi-ui-rounded",
+  "version": "0.1.0",
+  "description": "Round the corners of messages and tool output in Pi’s fullscreen transcript",
+  "keywords": [
+    "kitty-graphics",
+    "pi-extension",
+    "pi-package",
+    "rounded-corners",
+    "tui"
+  ],
+  "license": "MIT",
+  "maintainers": [
+    "Kirill Molchanov <k03.mad@gmail.com>"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/k03mad/pi-ui-rounded.git"
+  },
+  "files": [
+    "app",
+    "index.ts",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "lint": "oxlint && oxfmt -c node_modules/@k03mad/oxlint-config/.oxfmtrc.json --check && tsc",
+    "prepare": "husky || true"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0",
+    "@k03mad/oxlint-config": "0.17.0",
+    "@tsconfig/strictest": "2.0.9",
+    "@types/node": "26.6.12",
+    "husky": "9.1.7",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "image": "https://raw.githubusercontent.com/k03mad/pi-ui-rounded/master/screenshot.svg"
+  }
+}
