@@ -8,6 +8,7 @@ import {
 } from '@earendil-works/pi-tui';
 
 import {createCorners} from './app/corners.ts';
+import {roundTodo} from './app/todo.ts';
 
 // the transcript can include OSC 133 markers before the background color
 // oxlint-disable-next-line no-control-regex
@@ -50,16 +51,9 @@ const install = (pi: ExtensionAPI): (() => void) | undefined => {
     }
 
     const {width, primaryScrollView: view} = frame;
-    const box = view && frame.root?.children?.find(child => child.scrollView === view);
-    const source = box?.scrollContentLines;
     const size = getCellDimensions();
 
     if (
-      !view ||
-      !box ||
-      !source ||
-      box.rect.x !== 0 ||
-      box.rect.width !== width ||
       width < 3 ||
       size.widthPx < 1 ||
       size.heightPx < 1 ||
@@ -71,6 +65,14 @@ const install = (pi: ExtensionAPI): (() => void) | undefined => {
     }
 
     const result = [...selected];
+    roundTodo(lines, result, width, size, corner);
+
+    const box = view && frame.root?.children?.find(child => child.scrollView === view);
+    const source = box?.scrollContentLines;
+
+    if (!view || !box || !source || box.rect.x !== 0 || box.rect.width !== width) {
+      return result;
+    }
 
     for (let row = 0; row < box.rect.height; row++) {
       const index = view.scrollTop + row;
@@ -97,15 +99,17 @@ const install = (pi: ExtensionAPI): (() => void) | undefined => {
         continue;
       }
 
+      const edge = above ? 'bottom' : 'top';
+
       // only replace padding untouched by the selection and scrollbar
       if (body.startsWith(`${prefix} `)) {
-        body = corner(color, size, false, above) + background + body.slice(prefix.length + 1);
+        body = corner(color, size, false, edge) + background + body.slice(prefix.length + 1);
       }
 
       // Pi can drop the background reset when slicing off an unselected suffix
       if (line.endsWith(end) && (body.endsWith(end) || body.endsWith(' '))) {
         const padding = body.endsWith(end) ? end.length : 1;
-        body = body.slice(0, -padding) + corner(color, size, true, above);
+        body = body.slice(0, -padding) + corner(color, size, true, edge);
       }
 
       result[y] = body;

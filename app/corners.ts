@@ -6,8 +6,10 @@ import {allocateImageId, type CellDimensions, deleteKittyImage} from '@earendil-
 // the two combining marks select row 0 and column 0 of a Kitty virtual placement
 const placeholder = '\u{10EEEE}\u0305\u0305';
 
-interface Corners {
-  corner: (color: string, size: CellDimensions, right: boolean, bottom: boolean) => string;
+type Edge = 'top' | 'bottom' | 'both';
+
+export interface Corners {
+  corner: (color: string, size: CellDimensions, right: boolean, edge: Edge) => string;
   clear: () => void;
 }
 
@@ -16,15 +18,16 @@ const upload = (
   color: string,
   {widthPx: width, heightPx: height}: CellDimensions,
   right: boolean,
-  bottom: boolean,
+  edge: Edge,
 ): void => {
   const rgb = color.split(';').map(Number);
   const radius = Math.min(width, height / 2);
   const pixels = Buffer.alloc(width * height * 4);
 
   for (let y = 0; y < height; y++) {
-    const dy = Math.max(0, radius - y - 0.5);
-    const row = bottom ? height - 1 - y : y;
+    const distance = edge === 'both' ? Math.min(y, height - 1 - y) : y;
+    const dy = Math.max(0, radius - distance - 0.5);
+    const row = edge === 'bottom' ? height - 1 - y : y;
 
     for (let x = 0; x < width; x++) {
       const dx = Math.max(0, radius - x - 0.5);
@@ -47,8 +50,8 @@ const upload = (
 export const createCorners = (): Corners => {
   const cache = new Map<string, number>();
 
-  const corner: Corners['corner'] = (color, size, right, bottom) => {
-    const key = `${size.widthPx}:${size.heightPx}:${color}:${right}:${bottom}`;
+  const corner: Corners['corner'] = (color, size, right, edge) => {
+    const key = `${size.widthPx}:${size.heightPx}:${color}:${right}:${edge}`;
     let id = cache.get(key);
 
     if (!id) {
@@ -57,7 +60,7 @@ export const createCorners = (): Corners => {
         id = allocateImageId() % 256 ** 3;
       } while (!id || [...cache.values()].includes(id));
 
-      upload(id, color, size, right, bottom);
+      upload(id, color, size, right, edge);
       cache.set(key, id);
     }
 
