@@ -1,8 +1,6 @@
 export default [
   {
-    cols: 64,
-    rows: 25,
-    marker: 'The worker returned 503',
+    marker: 'Command exited with code 22',
     env: {PI_IMAGE_PROTOCOL: 'kitty'},
   },
 ];
