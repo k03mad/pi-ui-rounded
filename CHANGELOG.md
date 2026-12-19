@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1]
+
+### Fixed
+
+- Messages, tool output and the `pi-tool-todo` panel keep their rounded corners when the chat shares the screen with a sidebar.
+
 ## [0.2.0]
 
 ### Added

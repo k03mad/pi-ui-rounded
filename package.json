@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-rounded",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Round the corners of messages and tool output in Pi’s fullscreen transcript",
   "keywords": [
     "kitty-graphics",
