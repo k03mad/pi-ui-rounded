@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-rounded",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Round the corners of messages and tool output in Pi’s fullscreen transcript",
   "keywords": [
     "kitty-graphics",
@@ -39,7 +39,7 @@
     "husky": "9.1.7",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
