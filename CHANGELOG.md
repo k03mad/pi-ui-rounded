@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.3]
+
+### Changed
+
+- Removed special handling for the task plan, which `pi-tool-todo` now displays without a background. Messages and tool results keep their rounded corners.
+
 ## [0.2.2]
 
 ### Changed

@@ -9,7 +9,7 @@
 
 # Pi UI Rounded
 
-Round the corners of user messages, tool output, extension notifications and the [pi-tool-todo](https://github.com/k03mad/pi-tool-todo) panel in [Pi](https://pi.dev).
+Round the corners of user messages, tool output and extension notifications in [Pi](https://pi.dev).
 
 ![Rounded corners on a user message and two tool results](./screenshot.svg)
 

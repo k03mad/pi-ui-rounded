@@ -3,7 +3,7 @@ import {sliceByColumn, visibleWidth} from '@earendil-works/pi-tui';
 // Pi separates composed columns with a style and hyperlink reset
 const reset = '\u001B[0m\u001B]8;;\u0007';
 
-export interface Column {
+interface Column {
   x: number;
   width: number;
 }

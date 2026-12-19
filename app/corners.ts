@@ -6,9 +6,9 @@ import {allocateImageId, type CellDimensions, deleteKittyImage} from '@earendil-
 // the two combining marks select row 0 and column 0 of a Kitty virtual placement
 const placeholder = '\u{10EEEE}\u0305\u0305';
 
-type Edge = 'top' | 'bottom' | 'both';
+type Edge = 'top' | 'bottom';
 
-export interface Corners {
+interface Corners {
   corner: (color: string, size: CellDimensions, right: boolean, edge: Edge) => string;
   clear: () => void;
 }
@@ -25,8 +25,7 @@ const upload = (
   const pixels = Buffer.alloc(width * height * 4);
 
   for (let y = 0; y < height; y++) {
-    const distance = edge === 'both' ? Math.min(y, height - 1 - y) : y;
-    const dy = Math.max(0, radius - distance - 0.5);
+    const dy = Math.max(0, radius - y - 0.5);
     const row = edge === 'bottom' ? height - 1 - y : y;
 
     for (let x = 0; x < width; x++) {

@@ -8,7 +8,6 @@ import {
 
 import {segment} from './app/column.ts';
 import {createCorners} from './app/corners.ts';
-import {roundTodo} from './app/todo.ts';
 
 // the transcript can include OSC 133 markers before the background color
 // oxlint-disable-next-line no-control-regex
@@ -89,7 +88,6 @@ const install = (pi: ExtensionAPI): (() => void) | undefined => {
     }
 
     const result = [...selected];
-    roundTodo(lines, result, box.rect, size, corner);
 
     for (let row = 0; row < box.rect.height; row++) {
       const index = view.scrollTop + row;
