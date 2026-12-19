@@ -1,9 +1,7 @@
 import {type CellDimensions, stripTerminalSequences, truncateToWidth} from '@earendil-works/pi-tui';
 
+import {type Column, segment} from './column.ts';
 import type {Corners} from './corners.ts';
-
-// Pi wraps each full-width overlay row in resets
-const reset = '\u001B[0m\u001B]8;;\u0007';
 
 const todo =
   // oxlint-disable-next-line no-control-regex
@@ -12,27 +10,30 @@ const todo =
 export const roundTodo = (
   lines: string[],
   result: string[],
-  width: number,
+  column: Column,
   size: CellDimensions,
   corner: Corners['corner'],
 ): void => {
   const rows = [];
+  const {width} = column;
 
   for (const line of lines) {
-    if (!line.startsWith(reset) || !line.endsWith(reset)) {
+    const part = segment(line, column);
+
+    if (!part) {
       break;
     }
 
-    const match = todo.exec(line.slice(reset.length, -reset.length));
+    const match = todo.exec(part.text);
 
     if (!match?.[1] || !match[2] || !match[3]) {
       break;
     }
 
-    rows.push({style: match[1], color: match[2], text: match[3]});
+    rows.push({part, style: match[1], color: match[2], text: match[3]});
   }
 
-  for (const [y, {style, color, text}] of rows.entries()) {
+  for (const [y, {part, style, color, text}] of rows.entries()) {
     if ((y !== 0 && y !== rows.length - 1) || result[y] !== lines[y]) {
       continue;
     }
@@ -46,6 +47,6 @@ export const roundTodo = (
       ? text.slice(0, -1)
       : stripTerminalSequences(truncateToWidth(text, width - 2, '…', true));
 
-    result[y] = reset + left + style + body + right + reset;
+    result[y] = part.before + left + style + body + right + part.after;
   }
 };

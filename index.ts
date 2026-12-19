@@ -4,9 +4,9 @@ import {
   getCellDimensions,
   type ScrollView,
   TuiAltScreen,
-  visibleWidth,
 } from '@earendil-works/pi-tui';
 
+import {segment} from './app/column.ts';
 import {createCorners} from './app/corners.ts';
 import {roundTodo} from './app/todo.ts';
 
@@ -16,6 +16,7 @@ const fill = /^(?:\u001B\]133;[ABC]\u0007)*(\u001B\[48;2;(\d+;\d+;\d+)m)/u;
 const end = ' \u001B[49m';
 
 interface Box {
+  children: Box[];
   scrollView?: ScrollView;
   scrollContentLines?: readonly string[];
   rect: {x: number; y: number; width: number; height: number};
@@ -24,12 +25,28 @@ interface Box {
 interface Frame {
   width: number;
   primaryScrollView?: ScrollView;
-  root: {children: Box[]};
+  root: Box;
 }
 
 interface Screen {
   applySelection: (lines: string[], frame?: Frame) => string[];
 }
+
+const findView = (box: Box, view: ScrollView): Box | undefined => {
+  if (box.scrollView === view) {
+    return box;
+  }
+
+  for (const child of box.children) {
+    const found = findView(child, view);
+
+    if (found) {
+      return found;
+    }
+  }
+
+  return undefined;
+};
 
 const install = (pi: ExtensionAPI): (() => void) | undefined => {
   const screen = TuiAltScreen.prototype as unknown as Screen;
@@ -64,55 +81,67 @@ const install = (pi: ExtensionAPI): (() => void) | undefined => {
       return selected;
     }
 
-    const result = [...selected];
-    roundTodo(lines, result, width, size, corner);
-
-    const box = view && frame.root?.children?.find(child => child.scrollView === view);
+    const box = view && findView(frame.root, view);
     const source = box?.scrollContentLines;
 
-    if (!view || !box || !source || box.rect.x !== 0 || box.rect.width !== width) {
-      return result;
+    if (!view || !box || !source || box.rect.width < 3) {
+      return selected;
     }
+
+    const result = [...selected];
+    roundTodo(lines, result, box.rect, size, corner);
 
     for (let row = 0; row < box.rect.height; row++) {
       const index = view.scrollTop + row;
       const y = box.rect.y + row;
       const line = lines[y];
-      let body = selected[y];
+      const output = selected[y];
+      const originalLine = source[index];
 
-      if (!body || !line || !source[index]?.endsWith(end)) {
+      if (!output || !line || !originalLine?.endsWith(end) || line.includes('\u001B_G')) {
         continue;
       }
 
-      const match = fill.exec(line);
+      const match = fill.exec(originalLine);
 
-      if (!match?.[1] || !match[2] || line[match[0].length] !== ' ') {
+      if (!match?.[1] || !match[2]) {
         continue;
       }
 
       // check the original neighbours even if the viewport clips part of the card
-      const [prefix, background, color] = match;
+      const [, background, color] = match;
       const above = fill.exec(source[index - 1] ?? '')?.[1] === background;
       const below = fill.exec(source[index + 1] ?? '')?.[1] === background;
 
-      if (above === below || line.includes('\u001B_G') || visibleWidth(line) !== width) {
+      if (above === below) {
+        continue;
+      }
+
+      const part = segment(line, box.rect);
+      const painted = line === output ? part : segment(output, box.rect);
+
+      if (!part?.text.startsWith(`${background} `) || !painted) {
         continue;
       }
 
       const edge = above ? 'bottom' : 'top';
+      let body = painted.text;
 
       // only replace padding untouched by the selection and scrollbar
-      if (body.startsWith(`${prefix} `)) {
-        body = corner(color, size, false, edge) + background + body.slice(prefix.length + 1);
+      if (body.startsWith(`${background} `)) {
+        body = corner(color, size, false, edge) + background + body.slice(background.length + 1);
       }
 
-      // Pi can drop the background reset when slicing off an unselected suffix
-      if (line.endsWith(end) && (body.endsWith(end) || body.endsWith(' '))) {
-        const padding = body.endsWith(end) ? end.length : 1;
-        body = body.slice(0, -padding) + corner(color, size, true, edge);
+      // the inverse-video reset immediately after the cell means it is selected
+      if (
+        part.text.endsWith(' ') &&
+        body.endsWith(' ') &&
+        !painted.after.startsWith('\u001B[27m')
+      ) {
+        body = body.slice(0, -1) + corner(color, size, true, edge);
       }
 
-      result[y] = body;
+      result[y] = painted.before + body + painted.after;
     }
 
     return result;
