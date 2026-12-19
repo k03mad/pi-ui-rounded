@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.4]
+
+### Changed
+
+- Updated the README menu, package link and screenshot so they work on GitHub, npm and pi.dev.
+
 ## [0.2.3]
 
 ### Changed
