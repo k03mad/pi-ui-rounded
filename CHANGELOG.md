@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.5]
+
+### Fixed
+
+- Repeated `/reload` calls no longer accumulate selection handlers when used with `pi-ui-clean-copy` 0.3.1 or later.
+
 ## [0.2.4]
 
 ### Changed

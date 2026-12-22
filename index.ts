@@ -31,6 +31,13 @@ interface Screen {
   applySelection: (lines: string[], frame?: Frame) => string[];
 }
 
+// shared with pi-ui-clean-copy so either wrapper can unlink itself first
+const PREVIOUS = Symbol.for('k03mad.applySelection.previous.v1');
+
+interface SelectionLink {
+  applySelection: Screen['applySelection'] & {[PREVIOUS]?: SelectionLink};
+}
+
 const findView = (box: Box, view: ScrollView): Box | undefined => {
   if (box.scrollView === view) {
     return box;
@@ -49,9 +56,9 @@ const findView = (box: Box, view: ScrollView): Box | undefined => {
 
 const install = (pi: ExtensionAPI): (() => void) | undefined => {
   const screen = TuiAltScreen.prototype as unknown as Screen;
-  const original = screen.applySelection;
+  const previous = {applySelection: screen.applySelection};
 
-  if (typeof original !== 'function') {
+  if (typeof previous.applySelection !== 'function') {
     return;
   }
 
@@ -60,7 +67,7 @@ const install = (pi: ExtensionAPI): (() => void) | undefined => {
 
   // draw after selection: Pi inverts foreground colors, which Kitty uses as image IDs
   const render = function (this: Screen, lines: string[], frame?: Frame): string[] {
-    const selected = original.call(this, lines, frame);
+    const selected = previous.applySelection.call(this, lines, frame);
 
     if (!enabled || !frame) {
       return selected;
@@ -145,13 +152,19 @@ const install = (pi: ExtensionAPI): (() => void) | undefined => {
     return result;
   };
 
-  screen.applySelection = render;
+  screen.applySelection = Object.assign(render, {[PREVIOUS]: previous});
 
   return () => {
     enabled = false;
 
-    if (screen.applySelection === render) {
-      screen.applySelection = original;
+    let link: SelectionLink | undefined = screen;
+
+    while (link && link.applySelection !== render) {
+      link = link.applySelection[PREVIOUS];
+    }
+
+    if (link) {
+      link.applySelection = previous.applySelection;
     }
 
     clear();
