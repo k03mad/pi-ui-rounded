@@ -5,6 +5,7 @@ import {
   type ScrollView,
   TuiAltScreen,
 } from '@earendil-works/pi-tui';
+import type {LayoutBox as Box, LayoutFrame as Frame} from '@earendil-works/pi-tui/dist/layout.js';
 
 import {segment} from './lib/column.ts';
 import {createCorners} from './lib/corners.ts';
@@ -13,19 +14,6 @@ import {createCorners} from './lib/corners.ts';
 // oxlint-disable-next-line no-control-regex
 const fill = /^(?:\u001B\]133;[ABC]\u0007)*(\u001B\[48;2;(\d+;\d+;\d+)m)/u;
 const end = ' \u001B[49m';
-
-interface Box {
-  children: Box[];
-  scrollView?: ScrollView;
-  scrollContentLines?: readonly string[];
-  rect: {x: number; y: number; width: number; height: number};
-}
-
-interface Frame {
-  width: number;
-  primaryScrollView?: ScrollView;
-  root: Box;
-}
 
 interface Screen {
   applySelection: (lines: string[], frame?: Frame) => string[];
@@ -54,13 +42,9 @@ const findView = (box: Box, view: ScrollView): Box | undefined => {
   return undefined;
 };
 
-const install = (pi: ExtensionAPI): (() => void) | undefined => {
+const install = (pi: ExtensionAPI): (() => void) => {
   const screen = TuiAltScreen.prototype as unknown as Screen;
   const previous = {applySelection: screen.applySelection};
-
-  if (typeof previous.applySelection !== 'function') {
-    return;
-  }
 
   const {corner, clear} = createCorners();
   let enabled = true;

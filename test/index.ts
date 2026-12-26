@@ -3,12 +3,16 @@ import {test} from 'node:test';
 
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 import {
+  Container,
   getCapabilities,
   getCellDimensions,
+  ScrollView,
   setCapabilities,
   setCellDimensions,
   TuiAltScreen,
+  VStack,
 } from '@earendil-works/pi-tui';
+import {renderLayoutFrame} from '@earendil-works/pi-tui/dist/layout.js';
 
 import rounded from '../app/index.ts';
 
@@ -50,10 +54,6 @@ test('decorates only exposed card edges, preserves selection and removes wrapper
   start({}, ctx);
   assert.equal(proto.applySelection, base);
   setCapabilities({...caps, images: 'kitty', trueColor: true});
-  Reflect.deleteProperty(proto, 'applySelection');
-  start({}, ctx);
-  assert.equal(proto.applySelection, undefined);
-  Object.assign(proto, {applySelection: base});
   start({}, ctx);
   const previous = proto.applySelection;
   start({}, ctx);
@@ -61,14 +61,16 @@ test('decorates only exposed card edges, preserves selection and removes wrapper
   assert.notEqual(proto.applySelection, base);
   const line = '\u001B[48;2;1;2;3m text \u001B[49m';
   const lines = [line, line, line, 'plain \u001B[49m', '\u001B_G'];
-  const view = {scrollTop: 0};
-  const rect = {x: 0, y: 0, width: 6, height: 6};
-  const box = {rect, children: [], scrollView: view, scrollContentLines: lines};
-  const frame = {width: 6, primaryScrollView: view, root: {children: [{children: []}, box]}};
+  const content = {render: (): string[] => lines, invalidate: t.mock.fn()};
+  const view = new ScrollView(content, {primary: true});
+  const root = new VStack([new Container(), {component: view, basis: 0, grow: 1}]);
+  const frame = renderLayoutFrame(root, 6, 6, t.mock.fn());
+  const box = frame.root.children[1];
+  assert.ok(box);
   const apply = Reflect.get(proto, 'applySelection') as typeof base;
   assert.equal(apply(lines), lines);
   assert.equal(apply(lines, {...frame, width: 2}), lines);
-  assert.equal(apply(lines, {...frame, primaryScrollView: {}}), lines);
+  assert.equal(apply(lines, {...frame, primaryScrollView: new ScrollView(new Container())}), lines);
 
   for (const [widthPx, heightPx] of [
     [0, 1],
