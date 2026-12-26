@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-rounded",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Round the corners of messages and tool output in Pi’s fullscreen transcript",
   "keywords": [
     "kitty-graphics",
@@ -33,12 +33,12 @@
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.12.0",
     "@earendil-works/pi-tui": "1.12.0",
-    "@k03mad/oxlint-config": "0.17.0",
+    "@k03mad/oxlint-config": "0.17.1",
     "@tsconfig/strictest": "2.0.9",
     "@types/node": "26.6.12",
     "husky": "9.1.7",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "typescript": "7.1.2"
   },
   "peerDependencies": {
