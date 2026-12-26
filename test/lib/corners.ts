@@ -9,13 +9,17 @@ test('uploads and reuses mirrored RGBA corners and deletes each cached image onc
   const output = t.mock.method(process.stdout, 'write', () => true);
   const {corner, clear} = createCorners();
   const size = {widthPx: 4, heightPx: 8};
+
   const first = corner('1;2;3', size, false, 'top');
+
   assert.equal(corner('1;2;3', size, false, 'top'), first);
   assert.notEqual(corner('1;2;3', size, true, 'bottom'), first);
+
   clear();
   clear();
   const commands = output.mock.calls.map(c => String(c.arguments[0]));
   output.mock.restore();
+
   assert.equal(commands.length, 3);
   assert.match(commands[2] ?? '', /a=d/u);
 
@@ -28,6 +32,7 @@ test('uploads and reuses mirrored RGBA corners and deletes each cached image onc
   );
 
   const [top, bottom] = images;
+
   assert.ok(top && bottom);
   assert.equal(top.length, 128);
   assert.deepEqual([...top.subarray(0, 4)], [1, 2, 3, 0]);
