@@ -6,8 +6,8 @@ import {
   TuiAltScreen,
 } from '@earendil-works/pi-tui';
 
-import {segment} from './app/column.ts';
-import {createCorners} from './app/corners.ts';
+import {segment} from './lib/column.ts';
+import {createCorners} from './lib/corners.ts';
 
 // the transcript can include OSC 133 markers before the background color
 // oxlint-disable-next-line no-control-regex
